@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allgemeinwissen Quiz</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4e54c8,#8f94fb);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    margin:0;
+}
+
+.container{
+    background:white;
+    width:700px;
+    max-width:90%;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+h1{
+    color:#333;
+}
+
+#timer{
+    font-size:28px;
+    font-weight:bold;
+    color:red;
+    margin:15px;
+}
+
+#progress{
+    color:#666;
+    margin-bottom:15px;
+}
+
+#question{
+    font-size:22px;
+    margin:20px 0;
+}
+
+input{
+    width:80%;
+    padding:12px;
+    font-size:18px;
+    border-radius:8px;
+    border:2px solid #ccc;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#4e54c8;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#363cc0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧠 Allgemeinwissen Quiz</h1>
+
+    <div id="progress"></div>
+    <div id="timer">15</div>
+
+    <div id="question"></div>
+
+    <input type="text" id="answer" placeholder="Antwort eingeben">
+    <br>
+
+    <button onclick="checkAnswer()">Antwort bestätigen</button>
+</div>
+
+<script>
+
+const questions = [
+
+{q:"Was ist die Hauptstadt von Australien?",a:"canberra"},
+{q:"Welches Element besitzt das Symbol Au?",a:"gold"},
+{q:"Wer entwickelte die Relativitätstheorie?",a:"albert einstein"},
+{q:"Wie heißt der größte Ozean der Erde?",a:"pazifischer ozean"},
+{q:"In welchem Jahr fiel die Berliner Mauer?",a:"1989"},
+{q:"Wer malte die Mona Lisa?",a:"leonardo da vinci"},
+{q:"Wie viele Knochen hat ein Erwachsener ungefähr?",a:"206"},
+{q:"Welches Land hat die meisten Einwohner?",a:"indien"},
+{q:"Was ist die Hauptstadt von Kanada?",a:"ottawa"},
+{q:"Welches Gas macht etwa 78% der Atmosphäre aus?",a:"stickstoff"},
+{q:"Wer war der erste Mensch auf dem Mond?",a:"neil armstrong"},
+{q:"Welcher Planet ist der größte unseres Sonnensystems?",a:"jupiter"},
+{q:"Wie heißt der längste Fluss Afrikas?",a:"nil"},
+{q:"Welche Sprache wird hauptsächlich in Brasilien gesprochen?",a:"portugiesisch"},
+{q:"Welches ist das kleinste Land der Welt?",a:"vatikanstadt"},
+{q:"Wie lautet die Quadratwurzel von 144?",a:"12"},
+{q:"Wer schrieb Faust?",a:"goethe"},
+{q:"Welcher Planet wird als Roter Planet bezeichnet?",a:"mars"},
+{q:"In welchem Land befinden sich die Pyramiden von Gizeh?",a:"ägypten"},
+{q:"Wie viele Kontinente gibt es auf der Erde?",a:"7"},
+{q:"Welches chemische Element hat die Ordnungszahl 1?",a:"wasserstoff"},
+{q:"Welche Stadt wird als 'Ewige Stadt' bezeichnet?",a:"rom"},
+{q:"Welcher Wissenschaftler formulierte die drei Bewegungsgesetze?",a:"isaac newton"},
+{q:"Welches ist der höchste Berg der Erde?",a:"mount everest"},
+{q:"Welches Organ produziert Insulin?",a:"bauchspeicheldrüse"}
+
+];
+
+let currentQuestion = 0;
+let points = 0;
+let timeLeft = 15;
+let timer;
+
+function loadQuestion(){
+
+    document.getElementById("question").innerText =
+    questions[currentQuestion].q;
+
+    document.getElementById("progress").innerText =
+    "Frage " + (currentQuestion+1) + " von " + questions.length;
+
+    document.getElementById("answer").value="";
+
+    startTimer();
+}
+
+function startTimer(){
+
+    clearInterval(timer);
+    timeLeft = 15;
+
+    document.getElementById("timer").innerText =
+    "⏳ " + timeLeft + " Sekunden";
+
+    timer = setInterval(()=>{
+
+        timeLeft--;
+
+        document.getElementById("timer").innerText =
+        "⏳ " + timeLeft + " Sekunden";
+
+        if(timeLeft <= 0){
+
+            clearInterval(timer);
+
+            currentQuestion++;
+
+            if(currentQuestion < questions.length){
+                loadQuestion();
+            }else{
+                finishQuiz();
+            }
+        }
+
+    },1000);
+}
+
+function checkAnswer(){
+
+    clearInterval(timer);
+
+    let userAnswer =
+    document.getElementById("answer")
+    .value
+    .toLowerCase()
+    .trim();
+
+    if(userAnswer === questions[currentQuestion].a){
+        points++;
+    }
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        loadQuestion();
+    }else{
+        finishQuiz();
+    }
+}
+
+function finishQuiz(){
+
+    let text = "";
+
+    if(points >= 23){
+        text = "🏆 Genial! Du bist ein Wissensprofi!";
+    }
+    else if(points >= 18){
+        text = "🎉 Sehr starke Leistung!";
+    }
+    else if(points >= 12){
+        text = "👍 Gut gemacht!";
+    }
+    else{
+        text = "📚 Da geht noch mehr!";
+    }
+
+    document.querySelector(".container").innerHTML = `
+        <h1>🏁 Quiz beendet!</h1>
+        <h2>Du hast ${points} von ${questions.length} Punkten erreicht.</h2>
+        <h2>${text}</h2>
+        <button onclick="location.reload()">🔄 Nochmal spielen</button>
+    `;
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
